@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Filter</title>
+<link rel="preload" href="../yearinput/open-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
   @font-face { font-family: "Open Sans"; font-style: normal; font-weight: 400; font-display: block;
     src: url("../yearinput/open-sans-latin-400-normal.woff2") format("woff2"); }
@@ -11,8 +12,12 @@
   html, body { margin: 0; padding: 0; height: 100%; background: #fff; overflow: hidden;
     font-family: "Open Sans", Arial, sans-serif; font-size: 21.333px; line-height: 1.5; color: #000; }   /* 16 pt, the same size as Tableau's own Open Sans filter text */
   .ctl { display: flex; flex-direction: column; height: 100%; }
-  /* Nothing is drawn until the box has its value, so a page never shows an empty box that then fills in. */
-  .ctl:not(.shown) { visibility: hidden; }
+  /* The box outline and arrow are drawn the moment the frame opens, so the filter is in place as soon as the
+     page shows. Until Tableau has told the box its value, a grey bar stands in for the text: no wrong-language
+     "All"/"Tous", and no text that redraws from Arial to Open Sans. */
+  .ctl:not(.shown) .txt { visibility: hidden; }
+  .ctl:not(.shown) button.box::before { content: ""; position: absolute; left: 12px; top: 50%; width: 45%; max-width: 220px;
+    height: 14px; margin-top: -7px; border-radius: 3px; background: #e8e8e8; }
   .ctl.up { flex-direction: column-reverse; }
   button.box { flex: 1 0 auto; position: relative; display: flex; align-items: center; width: 100%;
     margin: 0; padding: 0 44px 0 12px; border: 2px solid #1a1a1a; border-radius: 4px; background: #fff; color: #1a1a1a; cursor: pointer;
@@ -112,8 +117,8 @@
   // Tableau resizes the zone while the page opens, before the settings are read: redraw only once they are
   // known, so a box never flashes the default language ("Tous" on an English page) or a placeholder.
   var inited = false;
-  // show only once Open Sans is ready (or after 1.5 s), so text never redraws from Arial to Open Sans on screen
-  var fontReady = (document.fonts && document.fonts.load) ? Promise.race([document.fonts.load("21.333px 'Open Sans'"), new Promise(function (r) { setTimeout(r, 1500); })]).catch(function () {}) : Promise.resolve();
+  // show the text only once Open Sans is ready (preloaded above; at most 0.7 s), so text never redraws from Arial to Open Sans on screen
+  var fontReady = (document.fonts && document.fonts.load) ? Promise.race([document.fonts.load("21.333px 'Open Sans'"), new Promise(function (r) { setTimeout(r, 700); })]).catch(function () {}) : Promise.resolve();
   window.addEventListener("resize", function () { try { if (inited && txt.textContent) paint(); } catch (e) {} });
   function paint() {
     var s = summary(); txt.textContent = s; fontReady.then(function () { ctl.classList.add("shown"); }); box.setAttribute("aria-label", label + " : " + s); box.title = s;

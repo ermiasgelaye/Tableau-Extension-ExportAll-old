@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Year input</title>
+<link rel="preload" href="open-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
   @font-face {
     font-family: "Open Sans";
@@ -13,9 +14,12 @@
     src: url("open-sans-latin-400-normal.woff2") format("woff2");
   }
   html, body { margin: 0; padding: 0; height: 100%; background: #fff; overflow: hidden; }
-  .field { box-sizing: border-box; height: 100%; width: 100%; }
-  /* nothing is drawn until the year is known: no grey empty box that then turns white and fills in */
-  .field:not(.shown) { visibility: hidden; }
+  .field { box-sizing: border-box; height: 100%; width: 100%; position: relative; }
+  /* The white box is drawn the moment the frame opens, so it is in place as soon as the page shows. Until the
+     year is known, a grey bar stands in for it (no grey disabled box that turns white, no font redraw). */
+  .field:not(.shown) input, .field:not(.shown) input[disabled] { color: transparent; background: #fff; }
+  .field:not(.shown)::before { content: ""; position: absolute; left: 12px; top: 50%; width: 64px; height: 14px;
+    margin-top: -7px; border-radius: 3px; background: #e8e8e8; z-index: 1; }
   input {
     box-sizing: border-box;
     display: block;
@@ -122,8 +126,8 @@
   input.addEventListener("blur", function () { if (!input.value.trim()) input.value = current; });
 
   var field = document.querySelector(".field");
-  // show only once Open Sans is ready (or after 1.5 s), so text never redraws from Arial to Open Sans on screen
-  var fontReady = (document.fonts && document.fonts.load) ? Promise.race([document.fonts.load("21.333px 'Open Sans'"), new Promise(function (r) { setTimeout(r, 1500); })]).catch(function () {}) : Promise.resolve();
+  // show the year only once Open Sans is ready (preloaded above; at most 0.7 s), so text never redraws from Arial to Open Sans on screen
+  var fontReady = (document.fonts && document.fonts.load) ? Promise.race([document.fonts.load("21.333px 'Open Sans'"), new Promise(function (r) { setTimeout(r, 700); })]).catch(function () {}) : Promise.resolve();
   tableau.extensions.initializeAsync().then(function () {
     lang = setting("lang", "en") === "fr" ? "fr" : "en";
     document.documentElement.lang = lang;
