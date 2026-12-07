@@ -247,11 +247,11 @@
           empty: "Non disponible", all: "Tous", results: "Résultats", navTop: "Pages des résultats", navBottom: "Pages des résultats, bas de page" }
   };
   var lang = "en", L = T.en, deck = false, deckOpt = {}, deckFit = null, statusCol = "";
-  // status label: Active / Current / Historical (Active / Actuelle / Historique)
+  // status label: Active / Current / Historical (Actif / Actuelle / Historique)
   function isStatus(c) { return statusCol && norm(c.name) === norm(statusCol); }
   function badge(t) {
     var n = norm(t).trim(), b = document.createElement("span");
-    b.className = "status " + (n === "active" ? "s-active" : /^(current|actuelle|actuel|en cours)$/.test(n) ? "s-current" : /^(historical|historique)$/.test(n) ? "s-hist" : "s-other");
+    b.className = "status " + (/^(active|actif|active?s?)$/.test(n) ? "s-active" : /^(current|actuelle|actuel|en cours)$/.test(n) ? "s-current" : /^(historical|historique)$/.test(n) ? "s-hist" : "s-other");
     b.textContent = t; return b;
   }
   var ws = null, cols = [], rows = [], view = [], page = 0, perPage = 10, sortCol = -1, sortDir = 1, term = "";
